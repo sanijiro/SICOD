@@ -36,10 +36,10 @@ jobs:
         env:
           PUBLISH_DIR: ${{ github.workspace }}/.pages-publish
         run: |
-          test -f "$PUBLISH_DIR/wwwroot/index.html"
-          test -f "$PUBLISH_DIR/wwwroot/404.html"
-          test -f "$PUBLISH_DIR/wwwroot/_framework/blazor.webassembly.js"
-          find "$PUBLISH_DIR/wwwroot/_framework" -maxdepth 1 -type f -printf '%f\n' | sort
+          test -f "$PUBLISH_DIR/index.html"
+          test -f "$PUBLISH_DIR/404.html"
+          test -f "$PUBLISH_DIR/_framework/blazor.webassembly.js"
+          find "$PUBLISH_DIR/_framework" -maxdepth 1 -type f -printf '%f\n' | sort
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
@@ -47,7 +47,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ${{ github.workspace }}/.pages-publish/wwwroot
+          path: ${{ github.workspace }}/.pages-publish
 
   deploy:
     environment:
