@@ -45,6 +45,7 @@ jobs:
           test -n "$PAGES_ROOT"
           test -f "$PAGES_ROOT/index.html"
           test -f "$PAGES_ROOT/404.html"
+          sed -i 's#<base href="/" />#<base href="/SICOD/" />#' "$PAGES_ROOT/index.html"
           if [ -f "$PAGES_ROOT/_framework/blazor.webassembly.js.gz" ]; then
             gzip -dc "$PAGES_ROOT/_framework/blazor.webassembly.js.gz" > "$PAGES_ROOT/_framework/blazor.webassembly.js"
           fi
