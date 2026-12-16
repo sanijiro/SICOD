@@ -1,4 +1,5 @@
 @inject SupabaseAuthService Auth
+@using Microsoft.AspNetCore.Authorization
 
 <CascadingAuthenticationState>
 <ErrorBoundary>
@@ -13,10 +14,17 @@
         {
         <Router AppAssembly="@typeof(App).Assembly" NotFoundPage="typeof(Pages.NotFound)">
             <Found Context="routeData">
-                <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
-                    <NotAuthorized><RedirectToLogin /></NotAuthorized>
-                    <Authorizing><p class="p-4 text-center">Validando la sesión…</p></Authorizing>
-                </AuthorizeRouteView>
+                @if (IsAnonymousRoute(routeData.PageType))
+                {
+                    <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+                }
+                else
+                {
+                    <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+                        <NotAuthorized><RedirectToLogin /></NotAuthorized>
+                        <Authorizing><p class="p-4 text-center">Validando la sesión…</p></Authorizing>
+                    </AuthorizeRouteView>
+                }
                 <FocusOnNavigate RouteData="@routeData" Selector="h1" />
             </Found>
         </Router>
@@ -34,6 +42,9 @@
 </CascadingAuthenticationState>
 
 @code {
+    private static bool IsAnonymousRoute(Type pageType) =>
+        pageType.IsDefined(typeof(AllowAnonymousAttribute), inherit: true);
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
