@@ -15,75 +15,15 @@ erDiagram
   app_users ||--o{ audit_events : causa
   areas ||--o{ audit_events : contextualiza
 
-  areas {
-    uuid id PK
-    text code UK
-    text name UK
-    boolean is_active
-    timestamptz created_at
-  }
-  profiles {
-    uuid id PK
-    text code UK
-    text name UK
-    timestamptz created_at
-  }
-  app_users {
-    uuid id PK
-    uuid auth_user_id FK
-    text cedula UK
-    text display_name
-    uuid profile_id FK
-    boolean is_active
-    timestamptz created_at
-    timestamptz updated_at
-  }
-  user_area_assignments {
-    uuid id PK
-    uuid user_id FK
-    uuid area_id FK
-    date valid_from
-    date valid_to
-    timestamptz created_at
-  }
-  annual_counters {
-    smallint year PK
-    bigint last_value
-  }
-  documents {
-    uuid id PK
-    text number UK
-    bigint sequence_value
-    smallint document_year
-    varchar description
-    uuid area_id FK
-    uuid created_by FK
-    uuid status FK
-    timestamptz created_at
-  }
-  document_statuses {
-    uuid id PK
-    text code UK
-    text name UK
-    timestamptz created_at
-  }
-  document_inactivations {
-    uuid id PK
-    uuid document_id FK, UK
-    uuid inactivated_by FK
-    varchar reason
-    timestamptz created_at
-  }
-  audit_events {
-    uuid id PK
-    uuid actor_user_id FK
-    text action
-    text entity_type
-    uuid entity_id
-    uuid area_id FK
-    jsonb metadata
-    timestamptz created_at
-  }
+  areas
+  profiles
+  app_users
+  user_area_assignments
+  annual_counters
+  documents
+  document_statuses
+  document_inactivations
+  audit_events
 ```
 
 El diagrama representa únicamente claves foráneas reales. `annual_counters.year` no es FK de `documents`: la RPC utiliza ambos valores para construir el número DEV, pero la integridad se garantiza mediante la lógica transaccional y las restricciones únicas. `audit_events.entity_id` es una referencia polimórfica condicionada por `entity_type` y no tiene FK hacia `documents` ni hacia otra entidad.
