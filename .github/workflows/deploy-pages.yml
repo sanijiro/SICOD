@@ -27,7 +27,14 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Publish Blazor WebAssembly
-        run: dotnet publish src/SICOD.Web/SICOD.Web.csproj --configuration Release --output publish
+        run: dotnet publish src/SICOD.Web/SICOD.Web.csproj --configuration Release
+
+      - name: Validate Pages artifact
+        shell: bash
+        run: |
+          test -f bin/Release/net10.0/publish/wwwroot/index.html
+          test -f bin/Release/net10.0/publish/wwwroot/404.html
+          test -f bin/Release/net10.0/publish/wwwroot/_framework/blazor.webassembly.js
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
@@ -35,7 +42,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: publish/wwwroot
+          path: bin/Release/net10.0/publish/wwwroot
 
   deploy:
     environment:
