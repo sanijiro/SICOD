@@ -27,14 +27,19 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Publish Blazor WebAssembly
-        run: dotnet publish src/SICOD.Web/SICOD.Web.csproj --configuration Release
+        env:
+          PUBLISH_DIR: ${{ github.workspace }}/.pages-publish
+        run: dotnet publish src/SICOD.Web/SICOD.Web.csproj --configuration Release --output "$PUBLISH_DIR"
 
       - name: Validate Pages artifact
         shell: bash
+        env:
+          PUBLISH_DIR: ${{ github.workspace }}/.pages-publish
         run: |
-          test -f bin/Release/net10.0/publish/wwwroot/index.html
-          test -f bin/Release/net10.0/publish/wwwroot/404.html
-          test -f bin/Release/net10.0/publish/wwwroot/_framework/blazor.webassembly.js
+          test -f "$PUBLISH_DIR/wwwroot/index.html"
+          test -f "$PUBLISH_DIR/wwwroot/404.html"
+          test -f "$PUBLISH_DIR/wwwroot/_framework/blazor.webassembly.js"
+          find "$PUBLISH_DIR/wwwroot/_framework" -maxdepth 1 -type f -printf '%f\n' | sort
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
@@ -42,7 +47,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: bin/Release/net10.0/publish/wwwroot
+          path: ${{ github.workspace }}/.pages-publish/wwwroot
 
   deploy:
     environment:
