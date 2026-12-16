@@ -1,0 +1,41 @@
+@using SICOD.Shared.Constants
+@using SICOD.Web.Models
+
+<nav class="sidebar-nav" aria-label="Navegación principal">
+    <p class="nav-section-label">Menú principal</p>
+    <NavLink class="sidebar-link" href="/" Match="NavLinkMatch.All">
+        <span class="nav-icon" aria-hidden="true">⌂</span><span>Inicio</span>
+    </NavLink>
+
+    @if (User?.Role == UserRole.Generator)
+    {
+        <NavLink class="sidebar-link" href="/documentos/generar">
+            <span class="nav-icon" aria-hidden="true">＋</span><span>Generar documento</span>
+        </NavLink>
+    }
+
+    <NavLink class="sidebar-link" href="/documentos">
+        <span class="nav-icon" aria-hidden="true">▤</span><span>Consultar documentos</span>
+    </NavLink>
+    <NavLink class="sidebar-link" href="/documentos/inactivar">
+        <span class="nav-icon" aria-hidden="true">!</span><span>Inactivar documentos</span>
+    </NavLink>
+    <NavLink class="sidebar-link" href="/reportes">
+        <span class="nav-icon" aria-hidden="true">▥</span><span>Reportes</span>
+    </NavLink>
+
+    @if (User?.Role == UserRole.Administrator)
+    {
+        <p class="nav-section-label nav-section-spaced">Administración</p>
+        <NavLink class="sidebar-link" href="/administracion/usuarios">
+            <span class="nav-icon" aria-hidden="true">♙</span><span>Usuarios</span>
+        </NavLink>
+        <NavLink class="sidebar-link" href="/administracion/areas">
+            <span class="nav-icon" aria-hidden="true">⌖</span><span>Áreas institucionales</span>
+        </NavLink>
+    }
+</nav>
+
+@code {
+    [Parameter] public InstitutionalUser? User { get; set; }
+}

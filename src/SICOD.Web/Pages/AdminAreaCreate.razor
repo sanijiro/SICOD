@@ -1,0 +1,119 @@
+@page "/administracion/areas/nueva"
+@attribute [Authorize(Roles = "Administrator")]
+
+@inject AdminUserService Areas
+@inject NavigationManager Navigation
+
+<PageTitle>Agregar área | SICOD</PageTitle>
+<PageHeader Eyebrow="Administración" Title="Agregar área" Description="Registre una nueva área institucional." />
+
+<section class="surface-card form-layout mt-4">
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="form-alert form-alert-error" role="alert">@errorMessage</div>
+    }
+    <form class="form-grid" @onsubmit="Submit" @onsubmit:preventDefault>
+        <div class="form-field">
+            <label for="code">Código <span class="required">*</span></label>
+            <input id="code" class="form-control" @bind="code" @bind:event="oninput" maxlength="20" disabled="@saving" />
+            @if (!string.IsNullOrWhiteSpace(codeError)) { <small class="text-danger">@codeError</small> }
+        </div>
+        <div class="form-field">
+            <label for="name">Nombre <span class="required">*</span></label>
+            <input id="name" class="form-control" @bind="name" @bind:event="oninput" maxlength="120" disabled="@saving" />
+            @if (!string.IsNullOrWhiteSpace(nameError)) { <small class="text-danger">@nameError</small> }
+        </div>
+        <div class="form-actions span-2">
+            <a class="btn btn-outline-secondary" href="/administracion/areas">Cancelar</a>
+            <button class="btn btn-primary" type="submit" disabled="@(!CanSubmit)">@(saving ? "Guardando…" : "Agregar área")</button>
+        </div>
+    </form>
+</section>
+
+@code {
+    private string code = string.Empty;
+    private string name = string.Empty;
+    private string? codeError;
+    private string? nameError;
+    private string? errorMessage;
+    private bool saving;
+
+    private bool CanSubmit => !saving && Validate(false);
+
+    private bool Validate(bool summary)
+    {
+        codeError = string.IsNullOrWhiteSpace(code) ? "El código es obligatorio." :
+            !System.Text.RegularExpressions.Regex.IsMatch(code.Trim(), "^[A-Za-z0-9_]{2,20}$")
+                ? "Use entre 2 y 20 caracteres alfanuméricos o guion bajo." : null;
+        nameError = string.IsNullOrWhiteSpace(name) ? "El nombre es obligatorio." : null;
+        var valid = codeError is null && nameError is null;
+        if (summary && !valid) errorMessage = "Revise los campos marcados.";
+        return valid;
+    }
+
+    private async Task Submit()
+    {
+        errorMessage = null;
+        if (!Validate(true) || saving) return;
+        saving = true;
+        try
+        {
+            await Areas.CreateAreaAsync(new CreateAreaRequest(code, name));
+            Navigation.NavigateTo("/administracion/areas", replace: true);
+        }
+        catch (Exception exception)
+        {
+            errorMessage = ToErrorMessage(exception);
+        }
+        finally { saving = false; }
+    }
+
+    private static string ToErrorMessage(Exception exception)
+    {
+        if (exception is AdminAreaFunctionException functionException)
+        {
+            var detail = functionException.ResponseBody;
+            try
+            {
+                using var document = System.Text.Json.JsonDocument.Parse(detail ?? "{}");
+                if (document.RootElement.TryGetProperty("error", out var error))
+                {
+                    return $"La función respondió HTTP {(int)functionException.StatusCode}: {error.GetString()}";
+                }
+            }
+            catch (System.Text.Json.JsonException) { }
+
+            return $"La función respondió HTTP {(int)functionException.StatusCode}.";
+        }
+
+        if (exception is Supabase.Functions.Exceptions.FunctionsException sdkFunctionException)
+        {
+            var status = Convert.ToInt32(sdkFunctionException.StatusCode);
+            var detail = sdkFunctionException.Content;
+            try
+            {
+                using var document = System.Text.Json.JsonDocument.Parse(detail ?? "{}");
+                if (document.RootElement.TryGetProperty("error", out var error))
+                {
+                    return $"La función respondió HTTP {status}: {error.GetString()}";
+                }
+            }
+            catch (System.Text.Json.JsonException) { }
+
+            return $"La función respondió HTTP {status}.";
+        }
+
+        if (exception is HttpRequestException || exception.Message.Contains("Failed to fetch", StringComparison.OrdinalIgnoreCase))
+        {
+            return "No fue posible conectar con la Edge Function. Verifique CORS, la URL y la sesión ADMIN.";
+        }
+
+        if (exception.Message.Contains("access token", StringComparison.OrdinalIgnoreCase) ||
+            exception.Message.Contains("sesión ADMIN", StringComparison.OrdinalIgnoreCase))
+        {
+            return "La sesión ADMIN no es válida o expiró. Cierre sesión e ingrese nuevamente.";
+        }
+
+        return "No fue posible crear el área. Verifique la sesión ADMIN y la configuración de la función administrativa.";
+    }
+}

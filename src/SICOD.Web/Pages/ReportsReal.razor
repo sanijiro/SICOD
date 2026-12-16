@@ -1,0 +1,28 @@
+@page "/reportes"
+@attribute [Authorize]
+
+<PageTitle>Reportes | SICOD</PageTitle>
+<PageHeader Eyebrow="Análisis operativo" Title="Reportes" Description="Consulte una vista resumida de la operación documental." />
+@if (_loading) { <p class="text-muted">Cargando reporte…</p> }
+else if (!string.IsNullOrWhiteSpace(_error)) { <div class="alert alert-warning" role="alert">@_error</div> }
+else
+{
+    <div class="report-toolbar surface-card"><div><label for="report-period">Período</label><select id="report-period" class="form-select" @bind="_year"><option value="0">Todos</option>@foreach (var year in Years){<option value="@year">Año @year</option>}</select></div><div><label for="report-area">Área</label><select id="report-area" class="form-select" @bind="_areaId"><option value="">Todas las áreas</option>@foreach (var area in _areas){<option value="@area.Id">@area.Code – @area.Name</option>}</select></div><button class="btn btn-primary align-self-end" type="button" @onclick="ApplyFilters">Aplicar filtros</button></div>
+    <div class="report-grid mt-4"><MetricCard Label="Total de documentos" Value="@Filtered.Count.ToString()" Detail="Según los filtros seleccionados" Icon="□" ToneClass="tone-blue" /><MetricCard Label="Documentos activos" Value="@Filtered.Count(x => !x.IsInactive).ToString()" Detail="Estado ACTIVE" Icon="✓" ToneClass="tone-green" /><MetricCard Label="Documentos inactivos" Value="@Filtered.Count(x => x.IsInactive).ToString()" Detail="Estado INACTIVE" Icon="×" ToneClass="tone-red" /></div>
+    <section class="surface-card mt-4" aria-labelledby="report-summary"><div class="section-heading"><div><p class="eyebrow mb-1">Distribución</p><h2 id="report-summary">Documentos por área</h2></div><span class="section-muted">Datos de Supabase</span></div>@if (!GroupedByArea.Any()) { <p class="text-muted">No hay documentos para los filtros seleccionados.</p> } else { <div class="bar-chart">@foreach (var item in GroupedByArea){<div class="bar-row"><span>@item.Name</span><div class="bar-track"><span class="bar-fill" style="width:@item.Percent%"></span></div><strong>@item.Count</strong></div>}</div>}</section>
+}
+
+@code {
+    [Inject] private DocumentService Documents { get; set; } = default!;
+    private IReadOnlyList<DocumentListItem> _documents = Array.Empty<DocumentListItem>();
+    private IReadOnlyList<AreaModel> _areas = Array.Empty<AreaModel>();
+    private IReadOnlyList<DocumentListItem> Filtered = Array.Empty<DocumentListItem>();
+    private int _year;
+    private string _areaId = string.Empty;
+    private bool _loading = true;
+    private string? _error;
+    private IEnumerable<int> Years => _documents.Select(x => x.CreatedAt.Year).Distinct().OrderByDescending(x => x);
+    private IEnumerable<(string Name, int Count, int Percent)> GroupedByArea => Filtered.GroupBy(x => x.AreaName).Select(group => (Name: group.Key, Count: group.Count(), Percent: Filtered.Count == 0 ? 0 : (int)Math.Round(group.Count() * 100d / Filtered.Count))).OrderByDescending(x => x.Count);
+    protected override async Task OnInitializedAsync() { try { _documents = await Documents.GetDocumentsAsync(); _areas = await Documents.GetAreasAsync(); ApplyFilters(); } catch (Exception ex) { _error = ex.Message; } finally { _loading = false; } }
+    private void ApplyFilters() { var areaName = _areas.FirstOrDefault(area => area.Id.ToString() == _areaId)?.Name; Filtered = _documents.Where(document => (_year == 0 || document.CreatedAt.Year == _year) && (string.IsNullOrWhiteSpace(_areaId) || document.AreaName == areaName)).ToArray(); }
+}

@@ -1,0 +1,64 @@
+@inherits LayoutComponentBase
+@using SICOD.Shared.Constants
+
+<div class="app-shell">
+    <header class="topbar">
+        <div class="topbar-brand">
+            <button class="mobile-menu-button" type="button" aria-label="Abrir menú" @onclick="ToggleMenu">☰</button>
+            <a class="brand-lockup" href="/" aria-label="SICOD, ir al inicio">
+                <span class="brand-mark" aria-hidden="true">S</span>
+                <span><strong>SICOD</strong><small>Sistema de Control de Documentos</small></span>
+            </a>
+        </div>
+        <div class="topbar-tools">
+            <span class="institution-name">Gestión institucional</span>
+            <button class="icon-button" type="button" aria-label="Notificaciones" title="Notificaciones">♢<span class="notification-dot"></span></button>
+            <div class="user-menu">
+                <span class="user-avatar" aria-hidden="true">@(Auth.CurrentUser?.DisplayName.FirstOrDefault() ?? 'U')</span>
+                <div class="user-summary"><strong>@(Auth.CurrentUser?.DisplayName ?? "Usuario")</strong><small>@(Auth.CurrentUser?.ProfileName ?? "Sin perfil")</small></div>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-body">
+        <aside class="sidebar @(menuOpen ? "sidebar-open" : string.Empty)">
+            <div class="sidebar-context">
+                <span class="context-label">Área institucional</span>
+                <strong>@(Auth.CurrentUser?.AreaName ?? "Sin área")</strong>
+            </div>
+            <SidebarNav User="Auth.CurrentUser" />
+            <div class="sidebar-bottom">
+                <button class="sidebar-link border-0 bg-transparent w-100 text-start" type="button" @onclick="SignOut"><span class="nav-icon" aria-hidden="true">↪</span><span>Cerrar sesión</span></button>
+                <small>Fase 3 · Interfaz demostrativa</small>
+            </div>
+        </aside>
+
+        @if (menuOpen)
+        {
+            <button class="sidebar-backdrop" type="button" aria-label="Cerrar menú" @onclick="ToggleMenu"></button>
+        }
+
+        <main class="content-area" id="main-content">
+            <div class="content-container">
+                <DemoDataNotice />
+                @Body
+            </div>
+            <footer class="app-footer"><span>SICOD · Ambiente académico de demostración</span><span>San José, Costa Rica</span></footer>
+        </main>
+    </div>
+</div>
+
+@code {
+    [Inject] private SupabaseAuthService Auth { get; set; } = default!;
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+    private bool menuOpen;
+
+    private void ToggleMenu() => menuOpen = !menuOpen;
+
+    private async Task SignOut()
+    {
+        await Auth.SignOutAsync();
+        Navigation.NavigateTo("/login", replace: true);
+    }
+
+}

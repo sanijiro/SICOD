@@ -1,0 +1,29 @@
+@page "/documentos"
+@attribute [Authorize]
+
+@inject DocumentService Documents
+
+<PageTitle>Documentos | SICOD</PageTitle>
+<PageHeader Eyebrow="Control documental" Title="Consulta de documentos" Description="Documentos visibles según su perfil y las políticas de Supabase." />
+
+<section class="surface-card mt-4">
+    <div class="section-heading"><h2>Documentos registrados</h2><button class="btn btn-outline-secondary" @onclick="Load" disabled="@loading">Actualizar</button></div>
+    @if (!string.IsNullOrWhiteSpace(error)) { <div class="form-alert form-alert-error">@error</div> }
+    else if (loading) { <p role="status">Cargando documentos…</p> }
+    else if (documents.Count == 0) { <p class="section-muted">No hay documentos visibles.</p> }
+    else { <div class="table-responsive"><table class="table data-table"><thead><tr><th>Número</th><th>Descripción</th><th>Área</th><th>Autor</th><th>Fecha</th><th>Estado</th><th></th></tr></thead><tbody>@foreach (var d in documents) { <tr><td><strong>@d.Number</strong></td><td>@d.Description</td><td>@d.AreaName</td><td>@d.AuthorName</td><td>@d.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</td><td>@d.StatusName</td><td><a class="table-action" href="/documentos/inactivar">Inactivar</a></td></tr> }</tbody></table></div> }
+</section>
+
+@code {
+    private IReadOnlyList<DocumentListItem> documents = Array.Empty<DocumentListItem>();
+    private string? error;
+    private bool loading;
+    protected override Task OnInitializedAsync() => Load();
+    private async Task Load()
+    {
+        loading = true; error = null;
+        try { documents = await Documents.GetDocumentsAsync(); }
+        catch { documents = Array.Empty<DocumentListItem>(); error = "No fue posible consultar documentos desde Supabase."; }
+        finally { loading = false; }
+    }
+}

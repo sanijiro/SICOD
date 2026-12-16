@@ -1,0 +1,16 @@
+@* Ruta demo retirada: la versión real está en InactivateDocumentReal.razor. *@
+@attribute [Authorize]
+
+<PageTitle>Inactivar documento | SICOD</PageTitle>
+<PageHeader Eyebrow="Control documental" Title="Inactivar documento" Description="Revise el documento y registre el motivo de inactivación." />
+
+<div class="form-layout">
+    <section class="surface-card" aria-labelledby="inactivate-title">
+        <div class="section-heading"><div><h2 id="inactivate-title">DEV-128-2026</h2><p class="section-muted">Mantenimiento preventivo de equipos · Mantenimiento General</p></div><StatusBadge Text="Activo" /></div>
+        <div class="document-detail-grid"><div><span>Registrado por</span><strong>Carlos Méndez</strong></div><div><span>Fecha de registro</span><strong>14/12/2026</strong></div><div><span>Área</span><strong>Mantenimiento General</strong></div><div><span>Estado</span><strong>Activo</strong></div></div>
+        <form class="form-stack mt-4" @onsubmit="Submit" @onsubmit:preventDefault><div class="form-field"><label for="reason">Motivo de inactivación <span class="required">*</span></label><textarea id="reason" class="form-control" rows="5" placeholder="Indique obligatoriamente el motivo de esta acción" @bind="reason"></textarea></div>@if (submitted) { <div class="form-alert form-alert-info" role="status">Vista previa: la inactivación se registraría con el motivo indicado. La operación real aún no está conectada.</div> }<div class="form-actions"><a class="btn btn-outline-secondary" href="/documentos">Cancelar</a><button class="btn btn-danger" type="submit">Confirmar inactivación</button></div></form>
+    </section>
+    <aside class="warning-card"><span class="warning-icon" aria-hidden="true">!</span><h2>Esta acción es permanente</h2><p>El documento conservará su número, pero cambiará a estado inactivo. El motivo quedará registrado en la auditoría.</p></aside>
+</div>
+
+@code { private string reason = string.Empty; private bool submitted; private void Submit() => submitted = !string.IsNullOrWhiteSpace(reason); }

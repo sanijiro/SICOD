@@ -1,0 +1,29 @@
+@* Ruta demo retirada: la versión real está en DocumentsReal.razor. *@
+@attribute [Authorize]
+
+<PageTitle>Documentos | SICOD</PageTitle>
+<PageHeader Eyebrow="Control documental" Title="Consulta de documentos" Description="Consulte los números de devengo visibles para su perfil y área." Actions="@Actions" />
+
+<div class="filter-bar surface-card">
+    <div class="search-field"><label for="document-search">Buscar documento</label><input id="document-search" class="form-control" type="search" placeholder="Número o descripción" /></div>
+    <div><label for="status-filter">Estado</label><select id="status-filter" class="form-select"><option>Todos los estados</option><option>Activo</option><option>Inactivo</option></select></div>
+    <div><label for="area-filter">Área</label><select id="area-filter" class="form-select"><option>Todas las áreas visibles</option><option>Mantenimiento General</option><option>Servicios Generales</option></select></div>
+    <button class="btn btn-outline-secondary filter-button" type="button">Filtrar</button>
+</div>
+
+<section class="surface-card mt-4" aria-labelledby="documents-title">
+    <div class="section-heading"><div><h2 id="documents-title">Documentos registrados</h2><p class="section-muted">128 resultados ficticios · Actualizado hoy a las 09:42 a. m.</p></div><button class="btn btn-outline-secondary" type="button">Exportar vista</button></div>
+    <div class="table-responsive">
+        <table class="table data-table align-middle"><caption class="visually-hidden">Lista de documentos registrados</caption><thead><tr><th scope="col">Número</th><th scope="col">Descripción</th><th scope="col">Área</th><th scope="col">Registrado por</th><th scope="col">Fecha</th><th scope="col">Estado</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr></thead>
+            <tbody>
+                <tr><td><strong>DEV-128-2026</strong></td><td>Mantenimiento preventivo de equipos</td><td>Mantenimiento General</td><td>Carlos Méndez</td><td>14/12/2026</td><td><StatusBadge Text="Activo" /></td><td><a class="table-action" href="/documentos/inactivar">Gestionar</a></td></tr>
+                <tr><td><strong>DEV-127-2026</strong></td><td>Reparación de equipo de oficina</td><td>Servicios Generales</td><td>Ana Vargas</td><td>13/12/2026</td><td><StatusBadge Text="Activo" /></td><td><a class="table-action" href="/documentos/inactivar">Gestionar</a></td></tr>
+                <tr><td><strong>DEV-126-2026</strong></td><td>Mantenimiento correctivo</td><td>Mantenimiento General</td><td>Carlos Méndez</td><td>12/12/2026</td><td><StatusBadge Text="Inactivo" CssClass="status-inactive" /></td><td><a class="table-action" href="/documentos/inactivar">Ver detalle</a></td></tr>
+                <tr><td><strong>DEV-125-2026</strong></td><td>Revisión de instalaciones</td><td>Infraestructura</td><td>José Solano</td><td>11/12/2026</td><td><StatusBadge Text="Activo" /></td><td><a class="table-action" href="/documentos/inactivar">Gestionar</a></td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="table-footer"><span>Mostrando 1–4 de 128 documentos</span><nav aria-label="Paginación de documentos"><button class="pagination-button" type="button" aria-label="Página anterior">‹</button><button class="pagination-button active" type="button" aria-current="page">1</button><button class="pagination-button" type="button">2</button><button class="pagination-button" type="button">3</button><button class="pagination-button" type="button" aria-label="Página siguiente">›</button></nav></div>
+</section>
+
+@code { private RenderFragment Actions => builder => builder.AddMarkupContent(0, "<a class='btn btn-primary' href='/documentos/generar'>＋ Generar documento</a>"); }

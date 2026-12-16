@@ -1,0 +1,268 @@
+@page "/administracion/usuarios/nuevo"
+@attribute [Authorize(Roles = "Administrator")]
+
+<PageTitle>Crear generador | SICOD 20261216</PageTitle>
+<PageHeader Eyebrow="Administración de usuarios" Title="Crear generador" Description="Envíe una invitación segura y asocie el usuario a un área institucional." />
+
+<div class="form-layout">
+    <section class="surface-card" aria-labelledby="user-form-title">
+        <div class="section-heading">
+            <div>
+                <h2 id="user-form-title">Datos institucionales</h2>
+                <p class="section-muted">Solo se pueden crear cuentas con perfil Generador.</p>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(errorMessage))
+        {
+            <div class="form-alert form-alert-error" role="alert">@errorMessage</div>
+        }
+        @if (!string.IsNullOrWhiteSpace(successMessage))
+        {
+            <div class="form-alert form-alert-info" role="status">@successMessage</div>
+        }
+
+        <form class="form-grid" @onsubmit="Submit" @onsubmit:preventDefault>
+            <div class="form-field span-2">
+                <label for="email">Correo electrónico <span class="required">*</span></label>
+            <input id="email" class="form-control" type="email" @bind="email" @bind:event="oninput" autocomplete="off" disabled="@isSaving" />
+            @if (!string.IsNullOrWhiteSpace(emailError))
+            {
+                <small class="text-danger">@emailError</small>
+            }
+            </div>
+            <div class="form-field">
+                <label for="cedula">Cédula <span class="required">*</span></label>
+            <input id="cedula" class="form-control" type="text" @bind="cedula" @bind:event="oninput" autocomplete="off" disabled="@isSaving" />
+            @if (!string.IsNullOrWhiteSpace(cedulaError))
+            {
+                <small class="text-danger">@cedulaError</small>
+            }
+            </div>
+            <div class="form-field">
+                <label for="display-name">Nombre completo <span class="required">*</span></label>
+            <input id="display-name" class="form-control" type="text" @bind="displayName" @bind:event="oninput" autocomplete="off" disabled="@isSaving" />
+            @if (!string.IsNullOrWhiteSpace(displayNameError))
+            {
+                <small class="text-danger">@displayNameError</small>
+            }
+            </div>
+            <div class="form-field span-2">
+                <label for="profile">Perfil asignado</label>
+                <input id="profile" class="form-control" value="GENERATOR – Generador" readonly />
+                <small class="text-muted">El perfil es fijo; esta interfaz no permite crear administradores.</small>
+            </div>
+            <div class="form-field span-2">
+                <label for="credential-mode">Modalidad de credenciales</label>
+                <input id="credential-mode" class="form-control" value="Invitación segura de Supabase Auth" readonly />
+                <small class="text-muted">La contraseña no se solicita ni se almacena en SICOD.</small>
+            </div>
+            <div class="form-field span-2">
+                <label for="area">Área institucional <span class="required">*</span></label>
+                <select id="area" class="form-select" @bind="areaCode" disabled="@(isLoadingAreas || isSaving)">
+                    <option value="">Seleccione un área</option>
+                    @foreach (var area in areas)
+                    {
+                        <option value="@area.Code">@area.Code – @area.Name</option>
+                    }
+                </select>
+                @if (!string.IsNullOrWhiteSpace(areaError))
+                {
+                    <small class="text-danger">@areaError</small>
+                }
+                @if (!isLoadingAreas && areas.Count == 0 && string.IsNullOrWhiteSpace(errorMessage))
+                {
+                    <small class="text-muted">No hay áreas activas disponibles.</small>
+                }
+                @if (isLoadingAreas)
+                {
+                    <small>Cargando áreas…</small>
+                }
+            </div>
+            <div class="form-actions span-2">
+                <a class="btn btn-outline-secondary" href="/administracion/usuarios">Cancelar</a>
+                <button class="btn btn-primary" type="submit" disabled="@(!CanSubmit)">
+                    @(isSaving ? "Enviando invitación…" : "Crear generador")
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <aside class="help-card">
+        <span class="help-icon" aria-hidden="true">i</span>
+        <h2>Invitación segura</h2>
+        <p>La contraseña no se registra en SICOD. Supabase Auth enviará la invitación para que la persona establezca su propia contraseña.</p>
+    </aside>
+</div>
+
+@code {
+    [Inject] private AdminUserService Users { get; set; } = default!;
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+    [Inject] private SupabaseAuthService Auth { get; set; } = default!;
+
+    private IReadOnlyList<AreaModel> areas = Array.Empty<AreaModel>();
+    private string email = string.Empty;
+    private string cedula = string.Empty;
+    private string displayName = string.Empty;
+    private string areaCode = string.Empty;
+    private string? errorMessage;
+    private string? successMessage;
+    private string? emailError;
+    private string? cedulaError;
+    private string? displayNameError;
+    private string? areaError;
+    private bool isLoadingAreas = true;
+    private bool isSaving;
+
+    private bool areasLoadStarted;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (areasLoadStarted)
+        {
+            return;
+        }
+
+        if (!Auth.IsInitialized || Auth.CurrentUser is null)
+        {
+            await Task.Delay(200);
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+
+        areasLoadStarted = true;
+        try
+        {
+            areas = await Users.GetAllAreasAsync();
+        }
+        catch (Exception exception)
+        {
+            errorMessage = ToMessage(exception);
+        }
+        finally
+        {
+            isLoadingAreas = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task Submit()
+    {
+        errorMessage = null;
+        successMessage = null;
+
+        if (!ValidateForm())
+        {
+            return;
+        }
+
+        isSaving = true;
+        try
+        {
+            var redirectUrl = new Uri(new Uri(Navigation.BaseUri), "auth/callback").ToString();
+            successMessage = await Users.CreateGeneratorAsync(new CreateGeneratorRequest(
+                email,
+                cedula,
+                displayName,
+                "GENERATOR",
+                areaCode), redirectUrl);
+            await Task.Delay(500);
+            Navigation.NavigateTo("/administracion/usuarios", replace: true);
+        }
+        catch (Exception exception)
+        {
+            errorMessage = ToMessage(exception);
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private static string ToMessage(Exception exception)
+    {
+        if (exception is AdminUserFunctionException functionException)
+        {
+            try
+            {
+                using var document = System.Text.Json.JsonDocument.Parse(functionException.ResponseBody);
+                if (document.RootElement.TryGetProperty("error", out var error))
+                {
+                    return $"La función respondió HTTP {(int)functionException.StatusCode}: {error.GetString()}";
+                }
+            }
+            catch (System.Text.Json.JsonException) { }
+            return $"La función respondió HTTP {(int)functionException.StatusCode}.";
+        }
+
+        var message = exception.ToString();
+        if (message.Contains("Failed to fetch", StringComparison.OrdinalIgnoreCase) ||
+            message.Contains("TypeError", StringComparison.OrdinalIgnoreCase) ||
+            exception is HttpRequestException)
+        {
+            return "No fue posible conectar con la Edge Function de Supabase. Verifique la URL, CORS y la sesión activa.";
+        }
+
+        if (message.Contains("401", StringComparison.OrdinalIgnoreCase) ||
+            message.Contains("JWT", StringComparison.OrdinalIgnoreCase) ||
+            message.Contains("sesión no es válida", StringComparison.OrdinalIgnoreCase))
+        {
+            return "La sesión ADMIN expiró o no es válida. Cierre sesión e inicie nuevamente.";
+        }
+
+        if (message.Contains("403", StringComparison.OrdinalIgnoreCase) ||
+            message.Contains("Administrador activo", StringComparison.OrdinalIgnoreCase))
+        {
+            return "El usuario autenticado no tiene autorización de Administrador activo.";
+        }
+
+        if (message.Contains("already registered", StringComparison.OrdinalIgnoreCase) ||
+            message.Contains("duplicate", StringComparison.OrdinalIgnoreCase) ||
+            message.Contains("duplicad", StringComparison.OrdinalIgnoreCase))
+        {
+            return "El correo o la cédula ya están registrados.";
+        }
+
+        if (message.Contains("área", StringComparison.OrdinalIgnoreCase) ||
+            message.Contains("area", StringComparison.OrdinalIgnoreCase))
+        {
+            return "El área seleccionada no existe o está inactiva.";
+        }
+
+        return "No fue posible completar la creación del Generador. Revise la configuración de la Edge Function.";
+    }
+    private bool CanSubmit => !isLoadingAreas && !isSaving && ValidateForm(false);
+
+    private bool ValidateForm(bool showSummary = true)
+    {
+        var requestedEmail = email.Trim();
+        emailError = string.IsNullOrWhiteSpace(requestedEmail)
+            ? "El correo es obligatorio."
+            : !System.Net.Mail.MailAddress.TryCreate(requestedEmail, out var address) ||
+              !string.Equals(address.Address, requestedEmail, StringComparison.OrdinalIgnoreCase)
+                ? "Ingrese un correo electrónico válido."
+                : null;
+        cedulaError = string.IsNullOrWhiteSpace(cedula)
+            ? "La cédula es obligatoria."
+            : cedula.Trim().Length != 9 || !cedula.Trim().All(char.IsDigit)
+                ? "La cédula debe contener 9 dígitos."
+                : null;
+        displayNameError = string.IsNullOrWhiteSpace(displayName)
+            ? "El nombre completo es obligatorio."
+            : null;
+        areaError = string.IsNullOrWhiteSpace(areaCode)
+            ? "Seleccione un área activa."
+            : !areas.Any(area => string.Equals(area.Code, areaCode, StringComparison.OrdinalIgnoreCase))
+                ? "Seleccione un área disponible."
+                : null;
+
+        var valid = emailError is null && cedulaError is null &&
+                    displayNameError is null && areaError is null;
+        if (showSummary && !valid)
+        {
+            errorMessage = "Revise los campos marcados antes de continuar.";
+        }
+
+        return valid;
+    }
+}

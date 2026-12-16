@@ -1,0 +1,45 @@
+@inject SupabaseAuthService Auth
+
+<CascadingAuthenticationState>
+<ErrorBoundary>
+    <ChildContent>
+        @if (!Auth.IsInitialized)
+        {
+            <LayoutView Layout="@typeof(MainLayout)">
+                <p class="p-4 text-center" role="status">Cargando SICOD…</p>
+            </LayoutView>
+        }
+        else
+        {
+        <Router AppAssembly="@typeof(App).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+            <Found Context="routeData">
+                <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+                    <NotAuthorized><RedirectToLogin /></NotAuthorized>
+                    <Authorizing><p class="p-4 text-center">Validando la sesión…</p></Authorizing>
+                </AuthorizeRouteView>
+                <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+            </Found>
+        </Router>
+        }
+    </ChildContent>
+    <ErrorContent Context="exception">
+        <LayoutView Layout="@typeof(MainLayout)">
+            <section class="alert alert-danger" role="alert">
+                <h1 class="h4">Se produjo un error inesperado</h1>
+                <p>La estructura inicial de SICOD está activa, pero esta vista no pudo cargarse.</p>
+            </section>
+        </LayoutView>
+    </ErrorContent>
+</ErrorBoundary>
+</CascadingAuthenticationState>
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Auth.InitializeAsync();
+            StateHasChanged();
+        }
+    }
+}

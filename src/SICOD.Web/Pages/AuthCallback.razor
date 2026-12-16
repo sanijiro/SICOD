@@ -1,0 +1,39 @@
+@page "/auth/callback"
+@attribute [AllowAnonymous]
+
+@inject SupabaseAuthService Auth
+@inject NavigationManager Navigation
+
+<PageTitle>Procesando invitación | SICOD</PageTitle>
+
+<section class="auth-card surface-card" aria-live="polite">
+    @if (processing)
+    {
+        <h1>Procesando invitación</h1>
+        <p>Validando el enlace de Supabase Auth…</p>
+    }
+    else if (!string.IsNullOrWhiteSpace(error))
+    {
+        <h1>No fue posible aceptar la invitación</h1>
+        <div class="form-alert form-alert-error" role="alert">@error</div>
+        <a class="btn btn-primary" href="/login">Volver al inicio de sesión</a>
+    }
+</section>
+
+@code {
+    private bool processing = true;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var accepted = await Auth.AcceptAuthCallbackAsync(new Uri(Navigation.Uri));
+        if (accepted)
+        {
+            Navigation.NavigateTo("/auth/set-password", replace: true);
+            return;
+        }
+
+        error = Auth.LastError ?? "El enlace de invitación no es válido.";
+        processing = false;
+    }
+}

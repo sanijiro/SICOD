@@ -1,0 +1,42 @@
+:root {
+    --sicod-navy: #17324d;
+    --sicod-navy-deep: #10283e;
+    --sicod-blue: #22618d;
+    --sicod-teal: #147d87;
+    --sicod-sky: #eaf3f8;
+    --sicod-surface: #f4f7f9;
+    --sicod-border: #dce5eb;
+    --sicod-text: #243746;
+    --sicod-muted: #6c7b87;
+    --sicod-success: #23865b;
+    --sicod-warning: #b87919;
+    --sicod-danger: #b54343;
+    --sicod-purple: #6656a8;
+    --sicod-white: #fff;
+    --sicod-radius: .65rem;
+    --sicod-shadow: 0 .4rem 1.5rem rgba(23, 50, 77, .07);
+    --sicod-font: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { background: var(--sicod-surface); color: var(--sicod-text); font-family: var(--sicod-font); margin: 0; }
+a { color: var(--sicod-blue); text-decoration: none; }
+a:hover { color: var(--sicod-navy); }
+button, input, select, textarea { font: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(20, 125, 135, .35); outline-offset: 2px; }
+.eyebrow { color: var(--sicod-teal); font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.text-link { font-size: .88rem; font-weight: 600; }
+.text-link span, .help-card a span, .area-info a span { margin-left: .3rem; }
+.surface-card { background: var(--sicod-white); border: 1px solid var(--sicod-border); border-radius: var(--sicod-radius); box-shadow: var(--sicod-shadow); padding: 1.35rem; }
+.page-heading { align-items: flex-end; display: flex; justify-content: space-between; gap: 1.5rem; margin: .75rem 0 1.5rem; }
+.page-title { color: var(--sicod-navy); font-size: clamp(1.7rem, 3vw, 2.25rem); font-weight: 700; letter-spacing: -.025em; margin: 0; }
+.page-title:focus { outline: none; }
+.page-description { color: var(--sicod-muted); margin: .45rem 0 0; }
+.page-actions { flex-shrink: 0; }
+.section-heading { align-items: flex-start; display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
+.section-heading h2 { color: var(--sicod-navy); font-size: 1.05rem; font-weight: 700; margin: 0; }
+.section-muted { color: var(--sicod-muted); font-size: .82rem; margin: .35rem 0 0; }
+.btn-primary { background: var(--sicod-blue); border-color: var(--sicod-blue); color: white; }
+.btn-primary:hover, .btn-primary:focus { background: var(--sicod-navy); border-color: var(--sicod-navy); }
+.btn-danger { background: var(--sicod-danger); border-color: var(--sicod-danger); color: white; }

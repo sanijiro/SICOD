@@ -1,0 +1,75 @@
+@page "/administracion/areas"
+@attribute [Authorize(Roles = "Administrator")]
+
+@inject AdminUserService Users
+
+<PageTitle>Áreas | SICOD</PageTitle>
+<PageHeader Eyebrow="Administración" Title="Áreas institucionales" Description="Catálogo real de áreas consultado desde Supabase." />
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="form-alert form-alert-error" role="alert">@errorMessage</div>
+}
+else if (isLoading)
+{
+    <p role="status">Cargando áreas…</p>
+}
+else if (areas.Count == 0)
+{
+    <div class="form-alert form-alert-info" role="status">No existen áreas activas disponibles.</div>
+}
+else
+{
+    <section class="surface-card mt-4" aria-labelledby="areas-title">
+        <div class="section-heading">
+            <div>
+                <h2 id="areas-title">Catálogo institucional</h2>
+                <p class="section-muted">@areas.Count área(s) activa(s) consultada(s) desde Supabase.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a class="btn btn-primary" href="/administracion/areas/nueva">Agregar área</a>
+                <button class="btn btn-outline-secondary" type="button" @onclick="LoadAreas" disabled="@isLoading">Actualizar</button>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table data-table align-middle">
+                <thead><tr><th>Código</th><th>Nombre</th><th>Estado</th></tr></thead>
+                <tbody>
+                    @foreach (var area in areas)
+                    {
+                        <tr><td><strong>@area.Code</strong></td><td>@area.Name</td><td><StatusBadge Text="@(area.IsActive ? "Activa" : "Inactiva")" CssClass="@(area.IsActive ? "status-active" : "status-inactive")" /></td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+@code {
+    private IReadOnlyList<AreaModel> areas = Array.Empty<AreaModel>();
+    private string? errorMessage;
+    private bool isLoading;
+
+    protected override Task OnInitializedAsync() => LoadAreas();
+
+    private async Task LoadAreas()
+    {
+        isLoading = true;
+        errorMessage = null;
+        try
+        {
+            areas = await Users.GetAllAreasAsync();
+        }
+        catch (Exception exception)
+        {
+            errorMessage = exception.Message.Contains("Failed to fetch", StringComparison.OrdinalIgnoreCase)
+                ? "No fue posible conectar con Supabase para consultar las áreas."
+                : "No fue posible cargar el catálogo de áreas. Verifique la sesión ADMIN y los permisos de lectura.";
+            areas = Array.Empty<AreaModel>();
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

@@ -1,0 +1,91 @@
+@page "/documentos/inactivar"
+@attribute [Authorize]
+
+@inject DocumentService Documents
+
+<PageTitle>Inactivar documento | SICOD</PageTitle>
+<PageHeader Eyebrow="Control documental" Title="Inactivar documento" Description="Busque y seleccione explícitamente el documento que desea inactivar." />
+
+<section class="surface-card mt-4">
+    <form class="filter-bar" @onsubmit="Search" @onsubmit:preventDefault>
+        <div class="search-field"><label for="number">Número DEV</label><input id="number" class="form-control" @bind="number" @bind:event="oninput" placeholder="DEV-123-2026" /></div>
+        <div class="search-field"><label for="description">Descripción</label><input id="description" class="form-control" @bind="description" /></div>
+        <div class="search-field"><label for="year">Año</label><input id="year" class="form-control" type="number" @bind="year" /></div>
+        <button class="btn btn-primary filter-button" type="submit" disabled="@loading">Buscar</button>
+    </form>
+    @if (!string.IsNullOrWhiteSpace(error)) { <div class="form-alert form-alert-error mt-3" role="alert">@error</div> }
+    @if (!string.IsNullOrWhiteSpace(success)) { <div class="form-alert form-alert-info mt-3" role="status">@success</div> }
+    @if (!string.IsNullOrWhiteSpace(inactiveMessage)) { <div class="form-alert form-alert-warning mt-3" role="status">@inactiveMessage</div> }
+    @if (searched && results.Count == 0) { <p class="section-muted mt-3">No se encontraron documentos activos con esos criterios.</p> }
+    @if (results.Count > 0)
+    {
+        <div class="table-responsive mt-3"><table class="table data-table"><thead><tr><th>Número</th><th>Descripción</th><th>Área</th><th>Autor</th><th>Fecha</th><th></th></tr></thead><tbody>
+        @foreach (var item in results)
+        {
+            <tr><td>@item.Number</td><td>@item.Description</td><td>@item.AreaName</td><td>@item.AuthorName</td><td>@item.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</td><td><button class="btn btn-outline-primary btn-sm" @onclick="() => Select(item)">Seleccionar</button></td></tr>
+        }
+        </tbody></table></div>
+    }
+</section>
+
+@if (selected is not null)
+{
+    <section class="surface-card mt-4" aria-labelledby="confirm-title">
+        <h2 id="confirm-title">Confirmar inactivación: @selected.Number</h2>
+        <p>@selected.Description · @selected.AreaName · @selected.AuthorName</p>
+        <div class="form-field"><label for="reason">Motivo <span class="required">*</span></label><textarea id="reason" class="form-control" maxlength="1000" rows="4" @bind="reason"></textarea></div>
+        @if (!string.IsNullOrWhiteSpace(reasonError)) { <small class="text-danger">@reasonError</small> }
+        <div class="form-actions mt-3"><button class="btn btn-outline-secondary" @onclick="CancelSelection">Cancelar</button><button class="btn btn-danger" @onclick="Confirm" disabled="@saving">Confirmar inactivación</button></div>
+    </section>
+}
+
+@code {
+    private string number = string.Empty, description = string.Empty, reason = string.Empty;
+    private int? year;
+    private string? error, success, inactiveMessage, reasonError;
+    private bool loading, saving, searched;
+    private IReadOnlyList<DocumentListItem> results = Array.Empty<DocumentListItem>();
+    private DocumentListItem? selected;
+
+    private async Task Search()
+    {
+        loading = true; searched = true; error = null; success = null; inactiveMessage = null; selected = null; reason = string.Empty;
+        try
+        {
+            var requestedNumber = NormalizeNumber(number);
+            var matches = await Documents.SearchDocumentsAsync(requestedNumber, description, year);
+            results = matches.Where(item => !item.IsInactive).ToArray();
+            var inactive = matches.Where(item => item.IsInactive).ToArray();
+            if (inactive.Length > 0)
+            {
+                inactiveMessage = $"El documento {inactive[0].Number} está inactivo y no puede volver a inactivarse.";
+            }
+        }
+        catch { results = Array.Empty<DocumentListItem>(); error = "No fue posible consultar documentos desde Supabase."; }
+        finally { loading = false; }
+    }
+
+    private static string NormalizeNumber(string value) => new string(value.Trim().Replace('–', '-').Replace('—', '-').Where(character => !char.IsWhiteSpace(character)).ToArray()).ToUpperInvariant();
+
+    private void Select(DocumentListItem item) { selected = item; reason = string.Empty; reasonError = null; }
+    private void CancelSelection() { selected = null; reason = string.Empty; reasonError = null; }
+
+    private async Task Confirm()
+    {
+        reasonError = string.IsNullOrWhiteSpace(reason) ? "El motivo es obligatorio." : null;
+        if (reasonError is not null || selected is null) return;
+        saving = true;
+        try
+        {
+            var number = selected.Number;
+            await Documents.InactivateAsync(selected.Id, reason.Trim());
+            CancelSelection();
+            success = $"El documento {number} fue inactivado correctamente.";
+            await Search();
+            success = $"El documento {number} fue inactivado correctamente.";
+            inactiveMessage = null;
+        }
+        catch { error = "No fue posible inactivar el documento. La RPC rechazó la operación."; }
+        finally { saving = false; }
+    }
+}

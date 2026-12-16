@@ -1,0 +1,38 @@
+@* Ruta demo retirada; el panel real está en DashboardReal.razor. *@
+@attribute [Authorize]
+
+<PageTitle>Panel principal | SICOD</PageTitle>
+
+<PageHeader Eyebrow="Resumen institucional" Title="@GreetingTitle" Description="Este es el resumen de actividad de su perfil en SICOD." />
+
+<div class="metrics-grid">
+    <MetricCard Label="Documentos generados" Value="128" Detail="Este año" Icon="▣" ToneClass="tone-blue" />
+    <MetricCard Label="Documentos activos" Value="116" Detail="92% del total" Icon="✓" ToneClass="tone-green" />
+    <MetricCard Label="Pendientes de control" Value="12" Detail="Requieren seguimiento" Icon="!" ToneClass="tone-amber" />
+    <MetricCard Label="Última actividad" Value="Hoy" Detail="09:42 a. m." Icon="◷" ToneClass="tone-purple" />
+</div>
+
+<div class="dashboard-grid mt-4">
+    <section class="surface-card" aria-labelledby="recent-title">
+        <div class="section-heading"><div><p class="eyebrow mb-1">Actividad</p><h2 id="recent-title">Documentos recientes</h2></div><a class="text-link" href="/documentos">Ver todos <span aria-hidden="true">→</span></a></div>
+        <div class="table-responsive">
+            <table class="table data-table align-middle"><caption class="visually-hidden">Documentos recientes</caption><thead><tr><th scope="col">Documento</th><th scope="col">Área</th><th scope="col">Fecha</th><th scope="col">Estado</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>DEV-128-2026</strong><small class="table-secondary-text">Mantenimiento preventivo</small></td><td>Mantenimiento General</td><td>14/12/2026</td><td><StatusBadge Text="Activo" /></td></tr>
+                    <tr><td><strong>DEV-127-2026</strong><small class="table-secondary-text">Reparación de equipo</small></td><td>Servicios Generales</td><td>13/12/2026</td><td><StatusBadge Text="Activo" /></td></tr>
+                    <tr><td><strong>DEV-126-2026</strong><small class="table-secondary-text">Mantenimiento correctivo</small></td><td>Mantenimiento General</td><td>12/12/2026</td><td><StatusBadge Text="Inactivo" CssClass="status-inactive" /></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="surface-card activity-card" aria-labelledby="activity-title">
+        <div class="section-heading"><div><p class="eyebrow mb-1">Seguimiento</p><h2 id="activity-title">Resumen de actividad</h2></div></div>
+        <div class="progress-summary"><div class="progress-ring"><span>92<small>%</small></span></div><div><strong>Operación estable</strong><p>La mayoría de sus documentos se encuentran activos.</p></div></div>
+        <div class="legend-list"><span><i class="legend-dot dot-green"></i>Activos <strong>116</strong></span><span><i class="legend-dot dot-gray"></i>Inactivos <strong>12</strong></span></div>
+    </section>
+</div>
+
+@code {
+    [Inject] private SupabaseAuthService Auth { get; set; } = default!;
+    private string GreetingTitle => $"Buenos días, {Auth.CurrentUser?.DisplayName.Split(' ')[0] ?? "usuario"}";
+}

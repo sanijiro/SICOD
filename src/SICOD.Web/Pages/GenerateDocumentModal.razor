@@ -1,0 +1,56 @@
+@page "/documentos/generar"
+@attribute [Authorize(Roles = "Generator")]
+
+@inject DocumentService Documents
+@inject SupabaseAuthService Auth
+
+<PageTitle>Generar documento | SICOD</PageTitle>
+<PageHeader Eyebrow="Nuevo registro" Title="Generar documento" Description="Genere un documento de devengo con consecutivo asignado por PostgreSQL." />
+
+<section class="surface-card form-layout mt-4">
+    @if (!string.IsNullOrWhiteSpace(error)) { <div class="form-alert form-alert-error" role="alert">@error</div> }
+    @if (generated is null)
+    {
+        <form class="form-grid" @onsubmit="Submit" @onsubmit:preventDefault>
+            <div class="form-field span-2"><label for="description">Descripción <span class="required">*</span></label><textarea id="description" class="form-control" maxlength="500" rows="5" @bind="description"></textarea><small>@description.Length/500 caracteres</small></div>
+            <div class="form-field"><label>Área institucional</label><input class="form-control" value="@Auth.CurrentUser?.AreaName" readonly /></div>
+            <div class="form-field"><label>Autor</label><input class="form-control" value="@Auth.CurrentUser?.DisplayName" readonly /></div>
+            <div class="form-actions span-2"><button class="btn btn-primary" type="submit" disabled="@saving">@(saving ? "Generando…" : "Generar documento")</button></div>
+        </form>
+    }
+    else
+    {
+        <div class="modal fade show" style="display:block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="generated-title">
+            <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+                <div class="modal-header"><h2 class="modal-title fs-5" id="generated-title">Documento generado correctamente</h2></div>
+                <div class="modal-body"><p>El documento <strong>@generated.Number</strong> fue registrado correctamente.</p><dl class="row mb-0"><dt class="col-sm-4">Descripción</dt><dd class="col-sm-8">@generated.Description</dd><dt class="col-sm-4">Fecha y hora</dt><dd class="col-sm-8">@generated.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd><dt class="col-sm-4">Área</dt><dd class="col-sm-8">@Auth.CurrentUser?.AreaName</dd></dl></div>
+                <div class="modal-footer"><button class="btn btn-primary" type="button" @onclick="AcceptGenerated">Aceptar</button></div>
+            </div></div>
+        </div>
+        <div class="modal-backdrop fade show"></div>
+    }
+</section>
+
+@code {
+    private string description = string.Empty;
+    private string? error;
+    private bool saving;
+    private DocumentModel? generated;
+
+    private async Task Submit()
+    {
+        error = string.IsNullOrWhiteSpace(description) ? "La descripción es obligatoria." : description.Length > 500 ? "La descripción no puede superar 500 caracteres." : null;
+        if (error is not null) return;
+        saving = true;
+        try { generated = await Documents.GenerateAsync(description.Trim()); }
+        catch (Exception exception) { error = $"No fue posible generar el documento: {exception.Message}"; }
+        finally { saving = false; }
+    }
+
+    private void AcceptGenerated()
+    {
+        generated = null;
+        description = string.Empty;
+        error = null;
+    }
+}

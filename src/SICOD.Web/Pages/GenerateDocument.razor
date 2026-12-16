@@ -1,0 +1,25 @@
+@* Ruta demo retirada: la versión real está en GenerateDocumentReal.razor. *@
+@attribute [Authorize(Roles = "Generator")]
+
+<PageTitle>Generar documento | SICOD</PageTitle>
+<PageHeader Eyebrow="Nuevo registro" Title="Generar documento" Description="Complete la información del mantenimiento para preparar el documento de devengo." />
+
+<div class="form-layout">
+    <section class="surface-card" aria-labelledby="document-form-title">
+        <div class="section-heading"><div><h2 id="document-form-title">Información del documento</h2><p class="section-muted">Los campos marcados con * son obligatorios.</p></div><span class="step-indicator">Paso 1 de 1</span></div>
+        <form class="form-grid" @onsubmit="Preview" @onsubmit:preventDefault>
+            <div class="form-field span-2"><label for="description">Descripción del mantenimiento <span class="required">*</span></label><input id="description" class="form-control" type="text" placeholder="Ej. Mantenimiento preventivo de aires acondicionados" @bind="description" /><small>Describa brevemente el trabajo relacionado.</small></div>
+            <div class="form-field"><label for="area">Área institucional</label><select id="area" class="form-select"><option>Mantenimiento General</option></select><small>Área vigente del usuario.</small></div>
+            <div class="form-field"><label for="date">Fecha de registro</label><input id="date" class="form-control" type="text" value="14/12/2026" readonly /></div>
+            <div class="form-field span-2"><label for="observations">Observaciones</label><textarea id="observations" class="form-control" rows="4" placeholder="Información adicional opcional"></textarea></div>
+            @if (showPreview)
+            {
+                <div class="preview-number span-2"><span class="preview-label">Número de demostración</span><strong>DEV-129-2026</strong><small>Este número es ficticio. El consecutivo real se implementará posteriormente.</small></div>
+            }
+            <div class="form-actions span-2"><a class="btn btn-outline-secondary" href="/documentos">Cancelar</a><button class="btn btn-primary" type="submit">Vista previa</button></div>
+        </form>
+    </section>
+    <aside class="help-card"><span class="help-icon" aria-hidden="true">?</span><h2>Sobre el consecutivo</h2><p>El número se asignará automáticamente de forma general para toda la institución cuando la generación real esté disponible.</p><a href="/documentos">Consultar documentos <span aria-hidden="true">→</span></a></aside>
+</div>
+
+@code { private string description = string.Empty; private bool showPreview; private void Preview() => showPreview = true; }

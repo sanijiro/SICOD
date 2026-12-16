@@ -1,0 +1,38 @@
+# .NET build output
+**/bin/
+**/obj/
+
+# IDE and user files
+.vs/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/tasks.json
+!.vscode/launch.json
+*.user
+*.suo
+
+# Local tooling/cache
+.dotnet-cli/
+.idea/
+node_modules/
+.supabase-home/
+
+# Local environment and secrets
+*.env
+*.env.*
+!*.env.example
+appsettings.Local.json
+supabase/.temp/
+supabase/config.jsonc.bak
+supabase/.env
+supabase/.env.*
+supabase/functions/.env
+supabase/functions/.env.*
+
+# Test results and coverage
+TestResults/
+coverage/
+
+# OS files
+.DS_Store
+Thumbs.db

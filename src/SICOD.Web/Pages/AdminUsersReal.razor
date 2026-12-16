@@ -1,0 +1,80 @@
+@page "/administracion/usuarios"
+@attribute [Authorize(Roles = "Administrator")]
+
+<PageTitle>Usuarios | SICOD</PageTitle>
+<PageHeader Eyebrow="Administración" Title="Usuarios de SICOD" Description="Consulte usuarios institucionales y cree cuentas Generador mediante invitación segura." Actions="@Actions" />
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="form-alert form-alert-error" role="alert">@errorMessage</div>
+}
+
+<section class="surface-card mt-4" aria-labelledby="users-title">
+    <div class="section-heading">
+        <div>
+            <h2 id="users-title">Usuarios registrados</h2>
+            <p class="section-muted">Los datos se consultan desde Supabase con la sesión del Administrador.</p>
+        </div>
+        <button class="btn btn-outline-secondary" type="button" @onclick="LoadUsers" disabled="@isLoading">Actualizar</button>
+    </div>
+
+    @if (isLoading)
+    {
+        <p role="status">Cargando usuarios…</p>
+    }
+    else if (users.Count == 0)
+    {
+        <p class="section-muted">No hay usuarios institucionales registrados.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table data-table align-middle">
+                <caption class="visually-hidden">Usuarios registrados</caption>
+                <thead><tr><th>Usuario</th><th>Cédula</th><th>Perfil</th><th>Área</th><th>Estado</th></tr></thead>
+                <tbody>
+                    @foreach (var user in users)
+                    {
+                        <tr>
+                            <td><strong>@user.DisplayName</strong></td>
+                            <td>@user.Cedula</td>
+                            <td>@user.ProfileName</td>
+                            <td>@user.AreaName</td>
+                            <td><StatusBadge Text="@(user.IsActive ? "Activo" : "Inactivo")" CssClass="@(user.IsActive ? "status-active" : "status-inactive")" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@code {
+    [Inject] private AdminUserService Users { get; set; } = default!;
+
+    private IReadOnlyList<AdminUserListItem> users = Array.Empty<AdminUserListItem>();
+    private string? errorMessage;
+    private bool isLoading;
+
+    private RenderFragment Actions => builder => builder.AddMarkupContent(0, "<a class='btn btn-primary' href='/administracion/usuarios/nuevo'>+ Crear generador</a>");
+
+    protected override Task OnInitializedAsync() => LoadUsers();
+
+    private async Task LoadUsers()
+    {
+        isLoading = true;
+        errorMessage = null;
+        try
+        {
+            users = await Users.GetUsersAsync();
+        }
+        catch
+        {
+            errorMessage = "No fue posible cargar los usuarios. Verifique que la sesión corresponda a un Administrador activo.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

@@ -1,0 +1,9 @@
+@* Ruta demo retirada; los reportes reales están en ReportsReal.razor. *@
+@attribute [Authorize]
+
+<PageTitle>Reportes | SICOD</PageTitle>
+<PageHeader Eyebrow="Análisis operativo" Title="Reportes" Description="Consulte una vista resumida de la operación documental." />
+
+<div class="report-toolbar surface-card"><div><label for="report-period">Período</label><select id="report-period" class="form-select"><option>Año 2026</option><option>Año 2025</option></select></div><div><label for="report-area">Área</label><select id="report-area" class="form-select"><option>Todas las áreas</option><option>Mantenimiento General</option></select></div><button class="btn btn-primary align-self-end" type="button">Aplicar filtros</button><button class="btn btn-outline-secondary align-self-end" type="button">Descargar reporte</button></div>
+<div class="report-grid mt-4"><MetricCard Label="Total de documentos" Value="128" Detail="Acumulado 2026" Icon="▣" ToneClass="tone-blue" /><MetricCard Label="Documentos activos" Value="116" Detail="90.6% del total" Icon="✓" ToneClass="tone-green" /><MetricCard Label="Documentos inactivos" Value="12" Detail="9.4% del total" Icon="×" ToneClass="tone-red" /></div>
+<section class="surface-card mt-4" aria-labelledby="report-summary"><div class="section-heading"><div><p class="eyebrow mb-1">Distribución</p><h2 id="report-summary">Documentos por área</h2></div><span class="section-muted">Datos ficticios</span></div><div class="bar-chart"><div class="bar-row"><span>Mantenimiento General</span><div class="bar-track"><span class="bar-fill bar-78"></span></div><strong>64</strong></div><div class="bar-row"><span>Servicios Generales</span><div class="bar-track"><span class="bar-fill bar-54"></span></div><strong>42</strong></div><div class="bar-row"><span>Infraestructura</span><div class="bar-track"><span class="bar-fill bar-28"></span></div><strong>22</strong></div></div></section>
