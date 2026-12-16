@@ -29,7 +29,7 @@ jobs:
       - name: Publish Blazor WebAssembly
         env:
           PUBLISH_DIR: ${{ github.workspace }}/.pages-publish
-        run: dotnet publish src/SICOD.Web/SICOD.Web.csproj --configuration Release --output "$PUBLISH_DIR"
+        run: dotnet publish src/SICOD.Web/SICOD.Web.csproj --configuration Release --output "$PUBLISH_DIR" -p:BlazorEnableCompression=false -p:CompressionEnabled=false
 
       - name: Validate Pages artifact
         shell: bash
