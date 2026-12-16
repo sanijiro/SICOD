@@ -9,14 +9,178 @@ erDiagram
   profiles ||--o{ app_users : clasifica
   app_users ||--o{ documents : genera
   areas ||--o{ documents : pertenece
-  annual_counters ||--o{ documents : asigna
   document_statuses ||--o{ documents : clasifica
   documents ||--o| document_inactivations : recibe
   app_users ||--o{ document_inactivations : ejecuta
   app_users ||--o{ audit_events : causa
   areas ||--o{ audit_events : contextualiza
-  documents ||--o{ audit_events : referencia
+
+  areas {
+    uuid id PK
+    text code UK
+    text name UK
+    boolean is_active
+    timestamptz created_at
+  }
+  profiles {
+    uuid id PK
+    text code UK
+    text name UK
+    timestamptz created_at
+  }
+  app_users {
+    uuid id PK
+    uuid auth_user_id FK
+    text cedula UK
+    text display_name
+    uuid profile_id FK
+    boolean is_active
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  user_area_assignments {
+    uuid id PK
+    uuid user_id FK
+    uuid area_id FK
+    date valid_from
+    date valid_to
+    timestamptz created_at
+  }
+  annual_counters {
+    smallint year PK
+    bigint last_value
+  }
+  documents {
+    uuid id PK
+    text number UK
+    bigint sequence_value
+    smallint document_year
+    varchar description
+    uuid area_id FK
+    uuid created_by FK
+    uuid status FK
+    timestamptz created_at
+  }
+  document_statuses {
+    uuid id PK
+    text code UK
+    text name UK
+    timestamptz created_at
+  }
+  document_inactivations {
+    uuid id PK
+    uuid document_id FK UK
+    uuid inactivated_by FK
+    varchar reason
+    timestamptz created_at
+  }
+  audit_events {
+    uuid id PK
+    uuid actor_user_id FK
+    text action
+    text entity_type
+    uuid entity_id
+    uuid area_id FK
+    jsonb metadata
+    timestamptz created_at
+  }
 ```
+
+El diagrama representa únicamente claves foráneas reales. `annual_counters.year` no es FK de `documents`: la RPC utiliza ambos valores para construir el número DEV, pero la integridad se garantiza mediante la lógica transaccional y las restricciones únicas. `audit_events.entity_id` es una referencia polimórfica condicionada por `entity_type` y no tiene FK hacia `documents` ni hacia otra entidad.
+
+## Diagrama entidad-relación detallado
+
+La siguiente representación conserva las nueve tablas propias y muestra todos sus campos del esquema remoto. `PK` identifica clave primaria, `FK` clave foránea y `UK` una columna con restricción `UNIQUE`. `auth_users` representa únicamente la tabla externa `auth.users` de Supabase.
+
+```mermaid
+erDiagram
+  areas ||--o{ user_area_assignments : "area_id"
+  areas ||--o{ documents : "area_id"
+  areas ||--o{ audit_events : "area_id"
+  profiles ||--o{ app_users : "profile_id"
+  app_users ||--o{ user_area_assignments : "user_id"
+  app_users ||--o{ documents : "created_by"
+  app_users ||--o{ document_inactivations : "inactivated_by"
+  app_users o|--o{ audit_events : "actor_user_id"
+  auth_users ||--o| app_users : "auth_user_id"
+  document_statuses ||--o{ documents : "status"
+  documents ||--o| document_inactivations : "document_id"
+
+  areas {
+    uuid id PK
+    text code UK
+    text name UK
+    boolean is_active
+    timestamptz created_at
+  }
+  profiles {
+    uuid id PK
+    text code UK
+    text name UK
+    timestamptz created_at
+  }
+  app_users {
+    uuid id PK
+    uuid auth_user_id FK UK
+    text cedula UK
+    text display_name
+    uuid profile_id FK
+    boolean is_active
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  user_area_assignments {
+    uuid id PK
+    uuid user_id FK
+    uuid area_id FK
+    date valid_from
+    date valid_to
+    timestamptz created_at
+  }
+  annual_counters {
+    smallint year PK
+    bigint last_value
+  }
+  documents {
+    uuid id PK
+    text number UK
+    bigint sequence_value
+    smallint document_year
+    varchar_500 description
+    uuid area_id FK
+    uuid created_by FK
+    uuid status FK
+    timestamptz created_at
+  }
+  document_inactivations {
+    uuid id PK
+    uuid document_id FK UK
+    uuid inactivated_by FK
+    varchar_1000 reason
+    timestamptz created_at
+  }
+  audit_events {
+    uuid id PK
+    uuid actor_user_id FK
+    text action
+    text entity_type
+    uuid entity_id
+    uuid area_id FK
+    jsonb metadata
+    timestamptz created_at
+  }
+  document_statuses {
+    uuid id PK
+    text code UK
+    text name UK
+    timestamptz created_at
+  }
+  auth_users {
+    uuid id PK "Supabase Auth externo"
+  }
+```
+
+`annual_counters` no tiene FK hacia `documents`. `audit_events.entity_id` tampoco tiene FK: es una referencia polimórfica determinada por `entity_type`. No existen claves foráneas compuestas en las nueve tablas; `(document_year, sequence_value)` es una restricción `UNIQUE` compuesta, no una FK.
 
 ## Tablas y relaciones
 
@@ -104,6 +268,26 @@ La tabla representa períodos de pertenencia, no solo el área actual. Se docume
 - Para cada usuario, ningún par de períodos puede solaparse. La protección debe implementarse en PostgreSQL mediante una restricción de exclusión sobre un rango de fechas/tiempo por usuario, además de la unicidad parcial de la asignación abierta. La validación de la interfaz no es suficiente.
 - Los cambios de área se conservan insertando el nuevo período y cerrando el anterior; no se deben sobrescribir ni eliminar asignaciones históricas que ya hayan sido utilizadas.
 - La operación de cambio de área debe ser atómica: cerrar la asignación anterior y crear la nueva en una misma transacción, verificando que el actor tenga autorización.
+
+## Verificación remota y uso comprobado
+
+Se consultó el esquema remoto del proyecto Supabase `zdqalqvrukdcljmgpons` en modo de solo lectura. Las nueve tablas existen en `public` y todas reportan RLS habilitado. Las columnas, claves primarias y claves foráneas observadas coinciden con `20261215065516_sicod_initial_schema.sql`.
+
+La consulta remota reportó, en el momento de la verificación, 4 áreas, 2 perfiles, 4 usuarios institucionales, 4 asignaciones, 1 contador anual, 9 documentos, 4 inactivaciones y 19 eventos de auditoría. `document_statuses` reportó 2 filas. Estos conteos son informativos y pueden cambiar con el uso normal.
+
+| Tabla | Evidencia de uso en SICOD |
+|---|---|
+| `areas` | `AdminUserService`, `DocumentService`, `SupabaseAuthService`, `AdminAreasReal`, `AdminUserCreate`, `admin-users` y `admin-areas`; catálogo, asignaciones, documentos y reportes. |
+| `profiles` | `SupabaseAuthService`, `AdminUserService`, `admin-users` y `admin-areas`; autorización de `GENERATOR` y `ADMIN`. |
+| `app_users` | `SupabaseAuthService`, `AdminUserService`, `admin-users`, `admin-areas` y las dos RPC; sesión institucional, autores y actores. |
+| `user_area_assignments` | `SupabaseAuthService`, `AdminUserService`, `admin-users`, `generate_document` y RLS; área vigente e historial. |
+| `annual_counters` | `generate_document(text)`; contador anual atómico y no reutilizable. |
+| `documents` | `DocumentService`, `DocumentsReal`, `DashboardReal`, `ReportsReal`, `InactivateDocumentReal` y ambas RPC. |
+| `document_inactivations` | `inactivate_document(uuid,text)` y las consultas de documentos inactivos. |
+| `audit_events` | Ambas RPC y las Edge Functions administrativas; trazabilidad de generación, inactivación y administración. |
+| `document_statuses` | `SupabaseModels`, `DocumentService`, `DocumentsReal`, reportes y ambas RPC; estados `ACTIVE` e `INACTIVE`. |
+
+La verificación no ejecutó migraciones ni escrituras remotas. `auth.users` se identificó únicamente como referencia externa mediante `app_users.auth_user_id`; sus tablas internas no forman parte del ERD propio.
 
 ## Consistencia del área en los documentos
 
