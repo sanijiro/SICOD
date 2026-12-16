@@ -45,6 +45,9 @@ jobs:
           test -n "$PAGES_ROOT"
           test -f "$PAGES_ROOT/index.html"
           test -f "$PAGES_ROOT/404.html"
+          if [ -f "$PAGES_ROOT/_framework/blazor.webassembly.js.gz" ]; then
+            gzip -dc "$PAGES_ROOT/_framework/blazor.webassembly.js.gz" > "$PAGES_ROOT/_framework/blazor.webassembly.js"
+          fi
           find "$PAGES_ROOT/_framework" -maxdepth 1 -type f -printf '%f\n' | sort
           test -n "$(find "$PAGES_ROOT/_framework" -maxdepth 1 -type f -name 'blazor.webassembly*.js' -print -quit)"
           echo "PAGES_ROOT=$PAGES_ROOT" >> "$GITHUB_ENV"
