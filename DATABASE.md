@@ -69,7 +69,7 @@ erDiagram
   }
   document_inactivations {
     uuid id PK
-    uuid document_id FK UK
+    uuid document_id FK, UK
     uuid inactivated_by FK
     varchar reason
     timestamptz created_at
@@ -94,17 +94,17 @@ La siguiente representación conserva las nueve tablas propias y muestra todos s
 
 ```mermaid
 erDiagram
-  areas ||--o{ user_area_assignments : "area_id"
-  areas ||--o{ documents : "area_id"
-  areas ||--o{ audit_events : "area_id"
-  profiles ||--o{ app_users : "profile_id"
-  app_users ||--o{ user_area_assignments : "user_id"
-  app_users ||--o{ documents : "created_by"
-  app_users ||--o{ document_inactivations : "inactivated_by"
-  app_users o|--o{ audit_events : "actor_user_id"
-  auth_users ||--o| app_users : "auth_user_id"
-  document_statuses ||--o{ documents : "status"
-  documents ||--o| document_inactivations : "document_id"
+  areas ||--o{ user_area_assignments : area_id
+  areas ||--o{ documents : area_id
+  areas ||--o{ audit_events : area_id
+  profiles ||--o{ app_users : profile_id
+  app_users ||--o{ user_area_assignments : user_id
+  app_users ||--o{ documents : created_by
+  app_users ||--o{ document_inactivations : inactivated_by
+  app_users o|--o{ audit_events : actor_user_id
+  auth_users ||--o| app_users : auth_user_id
+  document_statuses ||--o{ documents : status
+  documents ||--o| document_inactivations : document_id
 
   areas {
     uuid id PK
@@ -121,7 +121,7 @@ erDiagram
   }
   app_users {
     uuid id PK
-    uuid auth_user_id FK UK
+    uuid auth_user_id FK, UK
     text cedula UK
     text display_name
     uuid profile_id FK
@@ -154,7 +154,7 @@ erDiagram
   }
   document_inactivations {
     uuid id PK
-    uuid document_id FK UK
+    uuid document_id FK, UK
     uuid inactivated_by FK
     varchar reason
     timestamptz created_at
