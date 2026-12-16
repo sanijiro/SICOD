@@ -11,7 +11,7 @@
     @if (!string.IsNullOrWhiteSpace(error)) { <div class="form-alert form-alert-error">@error</div> }
     else if (loading) { <p role="status">Cargando documentos…</p> }
     else if (documents.Count == 0) { <p class="section-muted">No hay documentos visibles.</p> }
-    else { <div class="table-responsive"><table class="table data-table"><thead><tr><th>Número</th><th>Descripción</th><th>Área</th><th>Autor</th><th>Fecha</th><th>Estado</th><th></th></tr></thead><tbody>@foreach (var d in documents) { <tr><td><strong>@d.Number</strong></td><td>@d.Description</td><td>@d.AreaName</td><td>@d.AuthorName</td><td>@d.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</td><td>@d.StatusName</td><td><a class="table-action" href="/documentos/inactivar">Inactivar</a></td></tr> }</tbody></table></div> }
+    else { <div class="table-responsive"><table class="table data-table"><thead><tr><th>Número</th><th>Descripción</th><th>Área</th><th>Autor</th><th>Fecha</th><th>Estado</th><th></th></tr></thead><tbody>@foreach (var d in documents) { <tr><td><strong>@d.Number</strong></td><td>@d.Description</td><td>@d.AreaName</td><td>@d.AuthorName</td><td>@d.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</td><td>@d.StatusName</td><td><a class="table-action" href="documentos/inactivar">Inactivar</a></td></tr> }</tbody></table></div> }
 </section>
 
 @code {
