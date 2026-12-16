@@ -5,7 +5,7 @@
     <header class="topbar">
         <div class="topbar-brand">
             <button class="mobile-menu-button" type="button" aria-label="Abrir menú" @onclick="ToggleMenu">☰</button>
-            <a class="brand-lockup" href="/" aria-label="SICOD, ir al inicio">
+            <a class="brand-lockup" href="./" aria-label="SICOD, ir al inicio">
                 <span class="brand-mark" aria-hidden="true">S</span>
                 <span><strong>SICOD</strong><small>Sistema de Control de Documentos</small></span>
             </a>
@@ -58,7 +58,7 @@
     private async Task SignOut()
     {
         await Auth.SignOutAsync();
-        Navigation.NavigateTo("/login", replace: true);
+        Navigation.NavigateTo("login", replace: true);
     }
 
 }

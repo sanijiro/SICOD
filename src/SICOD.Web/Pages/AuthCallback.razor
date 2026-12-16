@@ -16,7 +16,7 @@
     {
         <h1>No fue posible aceptar la invitación</h1>
         <div class="form-alert form-alert-error" role="alert">@error</div>
-        <a class="btn btn-primary" href="/login">Volver al inicio de sesión</a>
+        <a class="btn btn-primary" href="login">Volver al inicio de sesión</a>
     }
 </section>
 
@@ -29,7 +29,7 @@
         var accepted = await Auth.AcceptAuthCallbackAsync(new Uri(Navigation.Uri));
         if (accepted)
         {
-            Navigation.NavigateTo("/auth/set-password", replace: true);
+            Navigation.NavigateTo("auth/set-password", replace: true);
             return;
         }
 

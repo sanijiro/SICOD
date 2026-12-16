@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <title>SICOD</title>
+    <script>
+        (function () {
+            const base = '/SICOD/';
+            const location = window.location;
+            const path = location.pathname.startsWith(base) ? location.pathname.slice(base.length) : location.pathname.replace(/^\//, '');
+            const query = location.search ? location.search.slice(1) : '';
+            const hash = location.hash ? location.hash.slice(1) : '';
+            const target = base + '?p=' + encodeURIComponent('/' + path) + '&q=' + encodeURIComponent(query) + '&h=' + encodeURIComponent(hash);
+            location.replace(target);
+        })();
+    </script>
+</head>
+<body>Redirigiendo a SICOD…</body>
+</html>

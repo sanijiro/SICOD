@@ -82,7 +82,7 @@
         {
             if (await Auth.SignInAsync(email, password))
             {
-                Navigation.NavigateTo("/", replace: true);
+                Navigation.NavigateTo("./", replace: true);
             }
             else
             {

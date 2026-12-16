@@ -80,7 +80,7 @@
                 }
             </div>
             <div class="form-actions span-2">
-                <a class="btn btn-outline-secondary" href="/administracion/usuarios">Cancelar</a>
+                <a class="btn btn-outline-secondary" href="administracion/usuarios">Cancelar</a>
                 <button class="btn btn-primary" type="submit" disabled="@(!CanSubmit)">
                     @(isSaving ? "Enviando invitación…" : "Crear generador")
                 </button>
@@ -167,7 +167,7 @@
                 "GENERATOR",
                 areaCode), redirectUrl);
             await Task.Delay(500);
-            Navigation.NavigateTo("/administracion/usuarios", replace: true);
+            Navigation.NavigateTo("administracion/usuarios", replace: true);
         }
         catch (Exception exception)
         {

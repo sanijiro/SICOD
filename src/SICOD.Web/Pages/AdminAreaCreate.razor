@@ -24,7 +24,7 @@
             @if (!string.IsNullOrWhiteSpace(nameError)) { <small class="text-danger">@nameError</small> }
         </div>
         <div class="form-actions span-2">
-            <a class="btn btn-outline-secondary" href="/administracion/areas">Cancelar</a>
+            <a class="btn btn-outline-secondary" href="administracion/areas">Cancelar</a>
             <button class="btn btn-primary" type="submit" disabled="@(!CanSubmit)">@(saving ? "Guardando…" : "Agregar área")</button>
         </div>
     </form>
@@ -59,7 +59,7 @@
         try
         {
             await Areas.CreateAreaAsync(new CreateAreaRequest(code, name));
-            Navigation.NavigateTo("/administracion/areas", replace: true);
+            Navigation.NavigateTo("administracion/areas", replace: true);
         }
         catch (Exception exception)
         {
