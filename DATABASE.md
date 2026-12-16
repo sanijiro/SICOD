@@ -146,7 +146,7 @@ erDiagram
     text number UK
     bigint sequence_value
     smallint document_year
-    varchar_500 description
+    varchar description
     uuid area_id FK
     uuid created_by FK
     uuid status FK
@@ -156,7 +156,7 @@ erDiagram
     uuid id PK
     uuid document_id FK UK
     uuid inactivated_by FK
-    varchar_1000 reason
+    varchar reason
     timestamptz created_at
   }
   audit_events {
@@ -176,7 +176,7 @@ erDiagram
     timestamptz created_at
   }
   auth_users {
-    uuid id PK "Supabase Auth externo"
+    uuid id PK
   }
 ```
 
