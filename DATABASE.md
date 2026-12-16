@@ -32,6 +32,8 @@ El diagrama representa únicamente claves foráneas reales. `annual_counters.yea
 
 La siguiente representación conserva las nueve tablas propias y muestra todos sus campos del esquema remoto. `PK` identifica clave primaria, `FK` clave foránea y `UK` una columna con restricción `UNIQUE`. `auth_users` representa únicamente la tabla externa `auth.users` de Supabase.
 
+Los tipos mostrados son los tipos reales del esquema: `uuid`, `text`, `boolean`, `date`, `smallint`, `bigint`, `varchar(500)`, `varchar(1000)`, `jsonb` y `timestamptz` (`timestamp with time zone`).
+
 ```mermaid
 erDiagram
   areas ||--o{ user_area_assignments : area_id
@@ -86,7 +88,7 @@ erDiagram
     text number UK
     bigint sequence_value
     smallint document_year
-    varchar description
+    varchar(500) description
     uuid area_id FK
     uuid created_by FK
     uuid status FK
@@ -96,7 +98,7 @@ erDiagram
     uuid id PK
     uuid document_id FK, UK
     uuid inactivated_by FK
-    varchar reason
+    varchar(1000) reason
     timestamptz created_at
   }
   audit_events {
