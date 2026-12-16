@@ -8,7 +8,21 @@ Permitir la generación, consulta e inactivación controlada de números de docu
 
 ## Estado actual
 
-La Fase 2 creó la solución y la estructura técnica inicial compilable. La aplicación solo muestra una página de verificación; todavía no contiene autenticación, conexión real con Supabase, módulos funcionales ni cambios en la base de datos.
+El MVP se encuentra implementado y publicado. La aplicación utiliza autenticación real con Supabase Auth, consulta PostgreSQL mediante Supabase REST/RPC y aplica autorización mediante RLS, perfiles institucionales y áreas.
+
+Funcionalidades disponibles:
+
+- Inicio y cierre de sesión, recuperación de sesión y recuperación de contraseña.
+- Perfiles `ADMIN` y `GENERATOR` con navegación protegida.
+- Administración de usuarios Generadores mediante la Edge Function `admin-users`.
+- Administración y consulta del catálogo de áreas mediante `admin-areas`.
+- Generación de documentos DEV mediante `generate_document(text)`.
+- Consulta de documentos y reportes.
+- Inactivación con motivo obligatorio mediante `inactivate_document(uuid, text)`.
+- Registro de auditoría para operaciones administrativas y documentales.
+- Diagrama ERD general y detallado documentado en `DATABASE.md`.
+
+La base de datos remota contiene las nueve tablas propias, RLS habilitado, los perfiles `GENERATOR` y `ADMIN`, y los estados `ACTIVE` e `INACTIVE`. Las credenciales administrativas de Supabase nunca se incluyen en Blazor ni en el repositorio.
 
 ## Estructura
 
@@ -17,9 +31,10 @@ src/
   SICOD.Web/       # Blazor WebAssembly Standalone
   SICOD.Shared/    # Modelos, DTOs y constantes compartidos
 supabase/
-  migrations/      # Reservado; sin migraciones en esta fase
+  migrations/      # Esquema, RLS y funciones transaccionales
   functions/
-    admin-users/   # Reservado para la Edge Function futura
+    admin-users/    # Administración segura de usuarios Generadores
+    admin-areas/    # Administración segura de áreas
 tests/
   SICOD.Tests/
 docs/
@@ -30,6 +45,7 @@ docs/
 
 - .NET SDK 10.0.400 o compatible con .NET 10.
 - Visual Studio Code con la extensión C# Dev Kit recomendada.
+- Una Publishable Key de Supabase configurada localmente en `src/SICOD.Web/wwwroot/appsettings.Development.json`.
 
 ## Restaurar, compilar y ejecutar
 
@@ -41,9 +57,13 @@ dotnet build SICOD.sln
 dotnet run --project src/SICOD.Web/SICOD.Web.csproj
 ```
 
-La consola mostrará la URL local de la aplicación. Abrirla en el navegador para comprobar la página inicial de SICOD.
+La aplicación local utiliza normalmente `http://localhost:5070`. La publicación utiliza la base `/SICOD/` y se sirve en GitHub Pages.
 
-No se requieren credenciales de Supabase para esta fase; los archivos de configuración contienen únicamente valores vacíos.
+La URL pública es:
+
+<https://sanijiro.github.io/SICOD/>
+
+La Publishable Key es un valor público de cliente, pero no deben agregarse `service_role`, contraseñas ni secretos al repositorio. El secreto `SERVICE_ROLE_KEY` solo se utiliza en el entorno servidor de las Edge Functions.
 
 ## Tecnologías previstas
 
@@ -54,12 +74,19 @@ C#, .NET 10, Blazor WebAssembly Standalone, PostgreSQL, Supabase Auth, Supabase 
 - [REQUISITOS_ASIGNACION.md](REQUISITOS_ASIGNACION.md): requisitos originales de la asignación.
 - [REQUIREMENTS.md](REQUIREMENTS.md): requisitos funcionales y no funcionales.
 - [ARCHITECTURE.md](ARCHITECTURE.md): arquitectura y componentes.
-- [DATABASE.md](DATABASE.md): modelo relacional preliminar de nueve tablas propias.
+- [DATABASE.md](DATABASE.md): modelo relacional y diagramas ERD de las nueve tablas propias.
 - [BUSINESS_RULES.md](BUSINESS_RULES.md): permisos, consecutivos e inactivación.
 - [SECURITY.md](SECURITY.md): autenticación, autorización y riesgos.
 - [DEPLOYMENT.md](DEPLOYMENT.md): publicación, CI/CD y demostración.
 
-## Próxima fase
+## Validación
 
-La implementación solo debe comenzar después de confirmar las decisiones pendientes, revisar esta documentación y autorizar expresamente el avance.
+- Compilación de la solución: correcta en la última validación.
+- Pruebas automatizadas existentes: correctas en la última validación.
+- GitHub Actions publica automáticamente la aplicación al hacer push a `main`.
+- Supabase remoto fue verificado en modo de solo lectura para el esquema, RLS y funciones principales.
+
+## Alcance pendiente
+
+El proyecto es un MVP académico. Pueden quedar mejoras de endurecimiento, paginación, pruebas automatizadas adicionales y ampliaciones de reportes para una versión posterior; no forman parte de la entrega funcional actual.
 
